@@ -14,3 +14,8 @@ Las instrucciones para configurarlo están en [su README](steam-wishlist-alerts/
 Lo hice porque quería saber cuánta corrupción tenía mi mundo sin tener que ir a hablar con la Driada en la jungla. Le pasas el archivo `.wld` y te dice el % de corrupción, carmesí y bendición, y además datos del mundo como la semilla, el tamaño, la dificultad, si está en hardmode y qué jefes llevas derrotados.
 
 Más detalles en [su README](terraria-world-info/README.md).
+
+### steam-library-stats
+Mi propio "Steam Wrapped". Revisa mi biblioteca de Steam y me dice cuántas horas llevo en total, cuáles son mis juegos más jugados, cuántos compré y nunca abrí (bastantes jaja), y cuánto me salió cada hora de juego. También arma una página HTML con el resumen para compartirla.
+
+Más detalles en [su README](steam-library-stats/README.md).
