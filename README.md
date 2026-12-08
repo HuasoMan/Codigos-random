@@ -11,6 +11,6 @@ Un script en Python que revisa mi wishlist de Steam y me manda un correo cuando 
 Las instrucciones para configurarlo están en [su README](steam-wishlist-alerts/README.md).
 
 ### terraria-world-info
-Lo hice porque quería saber cuánta corrupción tenía mi mundo sin tener que ir a hablar con la Dríade. Le pasas el archivo `.wld` y te dice el % de corrupción, carmesí y bendición, y además datos del mundo como la semilla, el tamaño, la dificultad, si está en hardmode y qué jefes llevas derrotados.
+Lo hice porque quería saber cuánta corrupción tenía mi mundo sin tener que ir a hablar con la Driada en la jungla. Le pasas el archivo `.wld` y te dice el % de corrupción, carmesí y bendición, y además datos del mundo como la semilla, el tamaño, la dificultad, si está en hardmode y qué jefes llevas derrotados.
 
 Más detalles en [su README](terraria-world-info/README.md).
