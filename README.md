@@ -1,6 +1,7 @@
 # Codigos-random
 
-Acá voy subiendo códigos que hago por ahí, cosas chicas que se me ocurren o que me sirven para algo. No tienen mucha relación entre sí, por eso el nombre jaja.
+Cualquiera la verdad, no es como que sean serios o cosas asi, mas que nada 
+
 
 ## Proyectos
 
