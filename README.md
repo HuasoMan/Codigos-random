@@ -9,3 +9,8 @@ Cualquiera la verdad, no es como que sean serios o cosas asi, mas que nada
 Un script en Python que revisa mi wishlist de Steam y me manda un correo cuando algún juego entra en descuento, así no tengo que estar revisando a cada rato. El correo trae el porcentaje, el precio antes y después, y el link a Steam y a SteamDB para ver si de verdad es buen precio. Lo tengo corriendo solo con GitHub Actions cada 6 horas.
 
 Las instrucciones para configurarlo están en [su README](steam-wishlist-alerts/README.md).
+
+### terraria-world-info
+Lo hice porque quería saber cuánta corrupción tenía mi mundo sin tener que ir a hablar con la Dríade. Le pasas el archivo `.wld` y te dice el % de corrupción, carmesí y bendición, y además datos del mundo como la semilla, el tamaño, la dificultad, si está en hardmode y qué jefes llevas derrotados.
+
+Más detalles en [su README](terraria-world-info/README.md).
