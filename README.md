@@ -19,3 +19,8 @@ Más detalles en [su README](terraria-world-info/README.md).
 Mi propio "Steam Wrapped". Revisa mi biblioteca de Steam y me dice cuántas horas llevo en total, cuáles son mis juegos más jugados, cuántos compré y nunca abrí (bastantes jaja), y cuánto me salió cada hora de juego. También arma una página HTML con el resumen para compartirla.
 
 Más detalles en [su README](steam-library-stats/README.md).
+
+### dupfinder
+Tenía la carpeta de fotos llena de repetidas, así que hice esto en Go. Busca archivos duplicados (aunque tengan otro nombre) y te dice cuánto espacio podrías liberar. Si quieres, mueve las copias a otra carpeta para revisarlas antes de borrar.
+
+Más detalles en [su README](dupfinder/README.md).
