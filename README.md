@@ -24,3 +24,8 @@ Más detalles en [su README](steam-library-stats/README.md).
 Tenía la carpeta de fotos llena de repetidas, así que hice esto en Go. Busca archivos duplicados (aunque tengan otro nombre) y te dice cuánto espacio podrías liberar. Si quieres, mueve las copias a otra carpeta para revisarlas antes de borrar.
 
 Más detalles en [su README](dupfinder/README.md).
+
+### dividir-cuenta
+Para cuando salimos a comer y nadie sabe cuánto le toca. Cada uno paga lo que pidió, lo compartido se divide entre los que comieron y la propina se reparte proporcional. Al final copias el resumen y lo mandas al grupo de WhatsApp.
+
+Más detalles en [su README](dividir-cuenta/README.md).

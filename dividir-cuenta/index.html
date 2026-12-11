@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<title>Dividir la cuenta</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:#f0fdfa; color:#134e4a; }
+  header { background:#0f766e; color:#fff; padding:18px 16px; }
+  header h1 { margin:0; font-size:20px; }
+  main { max-width:520px; margin:auto; padding:16px; }
+  section { background:#fff; border-radius:14px; padding:14px; margin-bottom:14px; box-shadow:0 1px 3px #0001; }
+  h2 { font-size:15px; margin:0 0 10px; color:#0f766e; }
+  .row { display:flex; gap:8px; margin-bottom:8px; align-items:center; }
+  input, select { font-size:16px; padding:10px; border:1px solid #cbd5e1; border-radius:10px; min-width:0; }
+  input.grow { flex:1; }
+  input.monto { width:110px; text-align:right; }
+  button { font-size:15px; border:none; border-radius:10px; padding:10px 14px; cursor:pointer; }
+  .add { background:#ccfbf1; color:#0f766e; width:100%; }
+  .del { background:#fee2e2; color:#b91c1c; padding:8px 11px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+  .chip { border:1px solid #99f6e4; background:#fff; border-radius:999px; padding:5px 10px; font-size:13px; cursor:pointer; user-select:none; }
+  .chip.on { background:#0f766e; color:#fff; border-color:#0f766e; }
+  .item { border-top:1px dashed #ccfbf1; padding-top:10px; margin-top:10px; }
+  .tips { display:flex; gap:6px; }
+  .tips button { flex:1; background:#f1f5f9; }
+  .tips button.on { background:#0f766e; color:#fff; }
+  table { width:100%; border-collapse:collapse; font-size:16px; }
+  td { padding:8px 4px; border-bottom:1px solid #f1f5f9; }
+  td:last-child { text-align:right; font-weight:700; }
+  .total td { border:none; font-size:18px; color:#0f766e; }
+  .copy { background:#0f766e; color:#fff; width:100%; margin-top:10px; }
+  .hint { font-size:12px; color:#64748b; }
+</style>
+</head>
+<body>
+<header><h1>🧾 Dividir la cuenta</h1></header>
+<main>
+  <section>
+    <h2>¿Quiénes comieron?</h2>
+    <div id="people"></div>
+    <div class="row"><input class="grow" id="newPerson" placeholder="Nombre" enterkeyhint="done"><button class="add" style="width:auto" id="addPerson">Agregar</button></div>
+  </section>
+
+  <section>
+    <h2>¿Qué pidieron?</h2>
+    <p class="hint">Marca quiénes compartieron cada cosa. Si no marcas a nadie, se divide entre todos.</p>
+    <div id="items"></div>
+    <button class="add" id="addItem">+ Agregar consumo</button>
+  </section>
+
+  <section>
+    <h2>Propina</h2>
+    <div class="tips" id="tips"></div>
+  </section>
+
+  <section>
+    <h2>Cada uno paga</h2>
+    <table id="result"></table>
+    <button class="copy" id="copy">Copiar para WhatsApp</button>
+  </section>
+</main>
+
+<script>
+const KEY = "dividir-cuenta-v1";
+let st;
+try { st = JSON.parse(localStorage.getItem(KEY)); } catch { st = null; }
+st = st || { people: ["Yo"], items: [{ name: "", price: "", who: [] }], tip: 10, round: true };
+
+const $ = id => document.getElementById(id);
+const clp = n => "$" + Math.round(n).toLocaleString("es-CL");
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+
+function renderPeople() {
+  $("people").innerHTML = "";
+  st.people.forEach((p, i) => {
+    const row = document.createElement("div"); row.className = "row";
+    row.innerHTML = `<input class="grow" value="${p.replace(/"/g, "&quot;")}"><button class="del">✕</button>`;
+    row.querySelector("input").oninput = e => { st.people[i] = e.target.value; renderItems(); calc(); save(); };
+    row.querySelector("button").onclick = () => {
+      st.people.splice(i, 1);
+      st.items.forEach(it => it.who = it.who.filter(w => w !== i).map(w => w > i ? w - 1 : w));
+      renderAll();
+    };
+    $("people").appendChild(row);
+  });
+}
+
+function renderItems() {
+  $("items").innerHTML = "";
+  st.items.forEach((it, i) => {
+    const box = document.createElement("div"); box.className = "item";
+    box.innerHTML = `<div class="row"><input class="grow" placeholder="Ej: Pizza familiar" value="${it.name.replace(/"/g, "&quot;")}">
+      <input class="monto" inputmode="numeric" placeholder="$0" value="${it.price}"><button class="del">✕</button></div><div class="chips"></div>`;
+    const [name, price] = box.querySelectorAll("input");
+    name.oninput = e => { it.name = e.target.value; calc(); save(); };
+    price.oninput = e => { it.price = e.target.value.replace(/[^\d]/g, ""); e.target.value = it.price; calc(); save(); };
+    box.querySelector(".del").onclick = () => { st.items.splice(i, 1); renderAll(); };
+    const chips = box.querySelector(".chips");
+    st.people.forEach((p, pi) => {
+      const c = document.createElement("span");
+      c.className = "chip" + (it.who.includes(pi) ? " on" : "");
+      c.textContent = p || "?";
+      c.onclick = () => { it.who = it.who.includes(pi) ? it.who.filter(x => x !== pi) : [...it.who, pi]; renderItems(); calc(); save(); };
+      chips.appendChild(c);
+    });
+    $("items").appendChild(box);
+  });
+}
+
+function renderTips() {
+  $("tips").innerHTML = "";
+  [0, 10, 15].forEach(t => {
+    const b = document.createElement("button");
+    b.textContent = t ? t + "%" : "Sin propina";
+    b.className = st.tip === t ? "on" : "";
+    b.onclick = () => { st.tip = t; renderTips(); calc(); save(); };
+    $("tips").appendChild(b);
+  });
+}
+
+function calc() {
+  const share = st.people.map(() => 0);
+  let subtotal = 0;
+  st.items.forEach(it => {
+    const price = Number(it.price) || 0;
+    if (!price || !st.people.length) return;
+    subtotal += price;
+    const who = it.who.length ? it.who : st.people.map((_, i) => i);
+    who.forEach(w => share[w] += price / who.length);
+  });
+  const factor = 1 + st.tip / 100;
+  // Redondea cada monto a la decena más cercana (más fácil para transferir)
+  const final = share.map(s => Math.round(s * factor / 10) * 10);
+  const total = subtotal * factor;
+  let html = st.people.map((p, i) => `<tr><td>${p || "?"}</td><td>${clp(final[i])}</td></tr>`).join("");
+  html += `<tr class="total"><td>Total ${st.tip ? "(con " + st.tip + "% propina)" : ""}</td><td>${clp(total)}</td></tr>`;
+  $("result").innerHTML = html;
+  st._lines = st.people.map((p, i) => `• ${p || "?"}: ${clp(final[i])}`);
+  st._total = clp(total);
+}
+
+function renderAll() { renderPeople(); renderItems(); renderTips(); calc(); save(); }
+
+$("addPerson").onclick = () => {
+  const v = $("newPerson").value.trim(); if (!v) return;
+  st.people.push(v); $("newPerson").value = ""; renderAll(); $("newPerson").focus();
+};
+$("newPerson").onkeydown = e => { if (e.key === "Enter") $("addPerson").click(); };
+$("addItem").onclick = () => { st.items.push({ name: "", price: "", who: [] }); renderAll(); };
+$("copy").onclick = async () => {
+  const text = `🧾 Cuenta (${st._total}${st.tip ? ", con " + st.tip + "% propina" : ""})\n` + st._lines.join("\n");
+  try { await navigator.clipboard.writeText(text); $("copy").textContent = "¡Copiado! ✅"; }
+  catch { prompt("Copia el texto:", text); }
+  setTimeout(() => $("copy").textContent = "Copiar para WhatsApp", 1500);
+};
+renderAll();
+</script>
+</body>
+</html>
