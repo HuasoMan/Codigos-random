@@ -29,3 +29,8 @@ Más detalles en [su README](dupfinder/README.md).
 Para cuando salimos a comer y nadie sabe cuánto le toca. Cada uno paga lo que pidió, lo compartido se divide entre los que comieron y la propina se reparte proporcional. Al final copias el resumen y lo mandas al grupo de WhatsApp.
 
 Más detalles en [su README](dividir-cuenta/README.md).
+
+### rut-chileno
+Validar RUT es algo que siempre termino necesitando, así que lo dejé listo: valida, formatea (12.345.678-5), calcula el dígito verificador y genera RUT válidos para datos de prueba. Se usa desde la terminal o como módulo.
+
+Más detalles en [su README](rut-chileno/README.md).
