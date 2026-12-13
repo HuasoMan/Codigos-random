@@ -34,3 +34,8 @@ Más detalles en [su README](dividir-cuenta/README.md).
 Validar RUT es algo que siempre termino necesitando, así que lo dejé listo: valida, formatea (12.345.678-5), calcula el dígito verificador y genera RUT válidos para datos de prueba. Se usa desde la terminal o como módulo.
 
 Más detalles en [su README](rut-chileno/README.md).
+
+### frase-clave
+Generador de contraseñas tipo Diceware hecho en Rust, con palabras en español. Te da cosas como blusa-palma-perla-pecera-cabana-piano, que se recuerdan fácil pero son difíciles de adivinar. También te dice los bits de entropía.
+
+Más detalles en [su README](frase-clave/README.md).

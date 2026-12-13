@@ -1,0 +1,7 @@
+[package]
+name = "frase-clave"
+version = "0.1.0"
+edition = "2021"
+description = "Genera contraseñas tipo Diceware con palabras en español"
+
+[dependencies]
