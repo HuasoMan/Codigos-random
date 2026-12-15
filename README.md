@@ -44,3 +44,8 @@ Más detalles en [su README](frase-clave/README.md).
 Paso mis fechas de pruebas a un CSV y esto en Ruby me genera un .ics para importarlo a Google Calendar con recordatorios unos días antes. Así no se me pasa ninguna entrega.
 
 Más detalles en [su README](examenes-a-ics/README.md).
+
+### tap-tempo
+Un tap tempo en C: le das a una tecla al ritmo de la canción y te dice los BPM en vivo. Sirve para música, para editar videos al ritmo o simplemente por curiosidad.
+
+Más detalles en [su README](tap-tempo/README.md).
