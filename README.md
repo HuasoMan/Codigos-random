@@ -49,3 +49,8 @@ Más detalles en [su README](examenes-a-ics/README.md).
 Un tap tempo en C: le das a una tecla al ritmo de la canción y te dice los BPM en vivo. Sirve para música, para editar videos al ritmo o simplemente por curiosidad.
 
 Más detalles en [su README](tap-tempo/README.md).
+
+### paleta-de-imagen
+Le pasas una imagen y te saca su paleta de colores principales (con k-means). La exporta como variables CSS, Tailwind, JSON o SVG. Todo corre en el navegador, la imagen no se sube a ningún lado.
+
+Más detalles en [su README](paleta-de-imagen/README.md).

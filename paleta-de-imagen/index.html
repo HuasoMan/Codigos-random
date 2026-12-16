@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paleta de imagen</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:#fafaf9; color:#1c1917; }
+  main { max-width:860px; margin:auto; padding:24px 16px 60px; }
+  h1 { margin:0 0 4px; } .sub { color:#78716c; margin:0 0 20px; }
+  #drop { border:2px dashed #d6d3d1; border-radius:16px; padding:40px 20px; text-align:center; cursor:pointer;
+          background:#fff; transition:.15s; }
+  #drop.over { border-color:#57534e; background:#f5f5f4; }
+  #drop img { max-width:100%; max-height:340px; border-radius:10px; display:block; margin:auto; }
+  .controls { display:flex; gap:12px; align-items:center; margin:16px 0; flex-wrap:wrap; }
+  .controls label { font-size:14px; color:#57534e; }
+  .palette { display:flex; height:140px; border-radius:16px; overflow:hidden; box-shadow:0 4px 20px #0001; }
+  .sw { flex:1; display:flex; align-items:flex-end; justify-content:center; padding:10px; cursor:pointer;
+        font:600 13px ui-monospace, monospace; transition:flex .2s; }
+  .sw:hover { flex:1.4; }
+  .pct { font-size:11px; opacity:.75; display:block; text-align:center; font-weight:400; }
+  pre { background:#1c1917; color:#e7e5e4; padding:16px; border-radius:12px; overflow:auto; font-size:13px; }
+  .tabs button { background:#e7e5e4; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; margin-right:6px; }
+  .tabs button.on { background:#1c1917; color:#fff; }
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1c1917; color:#fff;
+           padding:10px 16px; border-radius:10px; opacity:0; transition:.2s; pointer-events:none; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎨 Paleta de imagen</h1>
+  <p class="sub">Sube una foto o captura y saca sus colores principales. Todo pasa en tu navegador: la imagen no se sube a ningún lado.</p>
+
+  <div id="drop">Arrastra una imagen aquí, pégala con Ctrl+V o haz clic para elegirla</div>
+  <input type="file" id="file" accept="image/*" hidden>
+
+  <div class="controls">
+    <label>Colores: <input type="range" id="k" min="3" max="10" value="6"> <b id="kVal">6</b></label>
+    <label><input type="checkbox" id="sortLum" checked> Ordenar de claro a oscuro</label>
+  </div>
+
+  <div class="palette" id="palette"></div>
+
+  <h3>Exportar</h3>
+  <div class="tabs" id="tabs"></div>
+  <pre id="code">Sube una imagen para empezar.</pre>
+</main>
+<div class="toast" id="toast">Copiado</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let pixels = null, palette = [], format = "css";
+
+const hex = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+const dist = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+
+function toast(t) { $("toast").textContent = t; $("toast").classList.add("show"); setTimeout(() => $("toast").classList.remove("show"), 1200); }
+
+function loadFile(file) {
+  if (!file || !file.type.startsWith("image/")) return;
+  const img = new Image();
+  img.onload = () => {
+    $("drop").innerHTML = ""; $("drop").appendChild(img);
+    // Se reduce la imagen para que el cálculo sea rápido
+    const scale = Math.min(1, 160 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
+    const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, c.width, c.height);
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    pixels = [];
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 125) pixels.push([d[i], d[i + 1], d[i + 2]]);
+    run();
+  };
+  img.src = URL.createObjectURL(file);
+}
+
+// k-means con inicialización k-means++ (semilla fija para que el resultado sea estable)
+function kmeans(data, k) {
+  let seed = 42; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const centers = [data[Math.floor(rand() * data.length)]];
+  while (centers.length < k) {
+    const d = data.map(p => Math.min(...centers.map(c => dist(p, c))));
+    let r = rand() * d.reduce((a, b) => a + b, 0), i = 0;
+    while ((r -= d[i]) > 0 && i < d.length - 1) i++;
+    centers.push(data[i]);
+  }
+  let assign = new Array(data.length).fill(0);
+  for (let it = 0; it < 15; it++) {
+    const sums = centers.map(() => [0, 0, 0, 0]);
+    data.forEach((p, i) => {
+      let best = 0, bd = Infinity;
+      centers.forEach((c, j) => { const dd = dist(p, c); if (dd < bd) { bd = dd; best = j; } });
+      assign[i] = best; const s = sums[best]; s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; s[3]++;
+    });
+    sums.forEach((s, j) => { if (s[3]) centers[j] = [s[0] / s[3], s[1] / s[3], s[2] / s[3]]; });
+  }
+  const counts = centers.map(() => 0); assign.forEach(a => counts[a]++);
+  return centers.map((c, j) => ({ rgb: c, pct: counts[j] / data.length })).filter(x => x.pct > 0);
+}
+
+function run() {
+  if (!pixels) return;
+  const k = +$("k").value;
+  palette = kmeans(pixels, k);
+  palette.sort($("sortLum").checked ? (a, b) => lum(b.rgb) - lum(a.rgb) : (a, b) => b.pct - a.pct);
+  $("palette").innerHTML = palette.map(p => {
+    const h = hex(p.rgb), txt = lum(p.rgb) > 140 ? "#000" : "#fff";
+    return `<div class="sw" style="background:${h};color:${txt}" data-hex="${h}" title="Clic para copiar">
+      <span>${h}<span class="pct">${(p.pct * 100).toFixed(1)}%</span></span></div>`;
+  }).join("");
+  document.querySelectorAll(".sw").forEach(el => el.onclick = () => { navigator.clipboard?.writeText(el.dataset.hex); toast(el.dataset.hex + " copiado"); });
+  renderCode();
+}
+
+const formats = {
+  css: () => ":root {\n" + palette.map((p, i) => `  --color-${i + 1}: ${hex(p.rgb)};`).join("\n") + "\n}",
+  tailwind: () => "colors: {\n  paleta: {\n" + palette.map((p, i) => `    ${(i + 1) * 100}: '${hex(p.rgb)}',`).join("\n") + "\n  }\n}",
+  json: () => JSON.stringify(palette.map(p => hex(p.rgb)), null, 2),
+  svg: () => `<svg xmlns="http://www.w3.org/2000/svg" width="${palette.length * 100}" height="100">\n` +
+    palette.map((p, i) => `  <rect x="${i * 100}" width="100" height="100" fill="${hex(p.rgb)}"/>`).join("\n") + "\n</svg>",
+};
+
+function renderCode() {
+  $("tabs").innerHTML = Object.keys(formats).map(f => `<button class="${f === format ? "on" : ""}" data-f="${f}">${f.toUpperCase()}</button>`).join("")
+    + `<button data-copy>📋 Copiar</button>`;
+  $("tabs").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { format = b.dataset.f; renderCode(); });
+  $("tabs").querySelector("[data-copy]").onclick = () => { navigator.clipboard?.writeText($("code").textContent); toast("Código copiado"); };
+  $("code").textContent = palette.length ? formats[format]() : "Sube una imagen para empezar.";
+}
+
+$("drop").onclick = () => $("file").click();
+$("file").onchange = e => loadFile(e.target.files[0]);
+$("drop").ondragover = e => { e.preventDefault(); $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = e => { e.preventDefault(); $("drop").classList.remove("over"); loadFile(e.dataTransfer.files[0]); };
+document.onpaste = e => { const f = [...e.clipboardData.files][0]; if (f) loadFile(f); };
+$("k").oninput = () => { $("kVal").textContent = $("k").value; run(); };
+$("sortLum").onchange = run;
+renderCode();
+</script>
+</body>
+</html>
