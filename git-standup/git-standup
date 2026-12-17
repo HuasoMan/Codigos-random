@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# git-standup: "¿qué hice ayer?" — muestra tus commits recientes en TODOS los
+# repositorios dentro de una carpeta. Perfecto para la daily, para llenar
+# el registro de horas de la práctica o para el informe semanal.
+#
+# Uso:
+#   git-standup                    # commits desde el último día hábil, en la carpeta actual
+#   git-standup -d 7               # últimos 7 días
+#   git-standup -r ~/proyectos     # buscar repos en otra carpeta
+#   git-standup -a "Ana"           # commits de otra persona
+#   git-standup -m                 # salida en Markdown (para pegar en un informe)
+#
+# Instalar: copia el archivo a una carpeta de tu PATH (ej: ~/.local/bin) y dale permisos:
+#   chmod +x git-standup
+set -euo pipefail
+
+dias=""
+raiz="."
+autor="$(git config --global user.name 2>/dev/null || true)"
+markdown=false
+profundidad=3
+
+ayuda() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+
+while getopts "d:r:a:mp:h" opt; do
+  case "$opt" in
+    d) dias="$OPTARG" ;;
+    r) raiz="$OPTARG" ;;
+    a) autor="$OPTARG" ;;
+    m) markdown=true ;;
+    p) profundidad="$OPTARG" ;;
+    h) ayuda 0 ;;
+    *) ayuda 1 ;;
+  esac
+done
+
+# Si es lunes, "ayer" es el viernes
+if [[ -z "$dias" ]]; then
+  if [[ "$(date +%u)" == "1" ]]; then dias=3; else dias=1; fi
+fi
+desde="$dias days ago 00:00"
+
+if [[ -t 1 && "$markdown" == false ]]; then
+  negrita=$'\e[1m'; azul=$'\e[34m'; gris=$'\e[90m'; verde=$'\e[32m'; normal=$'\e[0m'
+else
+  negrita=""; azul=""; gris=""; verde=""; normal=""
+fi
+
+total=0
+repos_con_commits=0
+
+while IFS= read -r gitdir; do
+  repo="$(dirname "$gitdir")"
+  nombre="$(basename "$(cd "$repo" && pwd)")"
+  commits="$(git -C "$repo" log --all --no-merges --since="$desde" \
+             ${autor:+--author="$autor"} \
+             --date=format:'%a %d %H:%M' \
+             --pretty=format:'%ad|%h|%s|%D' 2>/dev/null || true)"
+  [[ -z "$commits" ]] && continue
+
+  repos_con_commits=$((repos_con_commits + 1))
+  if $markdown; then
+    echo "### $nombre"
+  else
+    echo "${negrita}${azul}📁 $nombre${normal}"
+  fi
+
+  while IFS='|' read -r fecha hash mensaje refs; do
+    total=$((total + 1))
+    rama=""
+    [[ -n "$refs" ]] && rama=" ${gris}(${refs})${normal}"
+    if $markdown; then
+      echo "- $mensaje \`$hash\` — $fecha"
+    else
+      echo "   ${gris}$fecha${normal}  ${verde}$hash${normal}  $mensaje$rama"
+    fi
+  done <<< "$commits"
+  echo
+done < <(find "$raiz" -maxdepth "$profundidad" -type d -name .git -not -path '*/node_modules/*' 2>/dev/null | sort)
+
+if [[ $total -eq 0 ]]; then
+  echo "No encontré commits${autor:+ de \"$autor\"} en los últimos $dias día(s) en $raiz."
+  echo "Prueba con más días (-d 7) o con otra carpeta (-r ~/proyectos)."
+else
+  resumen="$total commits en $repos_con_commits repositorio(s) en los últimos $dias día(s)"
+  if $markdown; then echo "_${resumen}_"; else echo "${negrita}✔ ${resumen}${normal}"; fi
+fi

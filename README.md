@@ -54,3 +54,8 @@ Más detalles en [su README](tap-tempo/README.md).
 Le pasas una imagen y te saca su paleta de colores principales (con k-means). La exporta como variables CSS, Tailwind, JSON o SVG. Todo corre en el navegador, la imagen no se sube a ningún lado.
 
 Más detalles en [su README](paleta-de-imagen/README.md).
+
+### git-standup
+Script en Bash que te muestra tus commits de ayer en todos tus repos. Lo uso para acordarme qué hice y llenar el registro de horas sin tener que revisar proyecto por proyecto.
+
+Más detalles en [su README](git-standup/README.md).
