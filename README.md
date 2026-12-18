@@ -59,3 +59,8 @@ Más detalles en [su README](paleta-de-imagen/README.md).
 Script en Bash que te muestra tus commits de ayer en todos tus repos. Lo uso para acordarme qué hice y llenar el registro de horas sin tener que revisar proyecto por proyecto.
 
 Más detalles en [su README](git-standup/README.md).
+
+### escalar-receta
+La receta es para 8 y somos 12? Esto en Java ajusta las cantidades y las muestra en fracciones de cocina (3 3/4 tazas, no 3.75). También puede pasar tazas y cucharadas a gramos.
+
+Más detalles en [su README](escalar-receta/README.md).
