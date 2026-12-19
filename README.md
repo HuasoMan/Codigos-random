@@ -64,3 +64,8 @@ Más detalles en [su README](git-standup/README.md).
 La receta es para 8 y somos 12? Esto en Java ajusta las cantidades y las muestra en fracciones de cocina (3 3/4 tazas, no 3.75). También puede pasar tazas y cucharadas a gramos.
 
 Más detalles en [su README](escalar-receta/README.md).
+
+### dados-rol
+Lanzador de dados para D&D en TypeScript. Entiende 1d20+5, 4d6kh3, ventaja/desventaja, dados explosivos y hasta genera las características de un personaje. Marca los críticos y las pifias.
+
+Más detalles en [su README](dados-rol/README.md).
