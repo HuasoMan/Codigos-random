@@ -69,3 +69,8 @@ Más detalles en [su README](escalar-receta/README.md).
 Lanzador de dados para D&D en TypeScript. Entiende 1d20+5, 4d6kh3, ventaja/desventaja, dados explosivos y hasta genera las características de un personaje. Marca los críticos y las pifias.
 
 Más detalles en [su README](dados-rol/README.md).
+
+### log-top
+Un resumen de los logs de Nginx/Apache hecho solo con AWK, para usarlo en cualquier servidor sin instalar nada. Muestra las IPs, páginas, errores, tráfico por hora y quién anda buscando vulnerabilidades.
+
+Más detalles en [su README](log-top/README.md).
