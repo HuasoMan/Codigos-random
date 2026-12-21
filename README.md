@@ -74,3 +74,8 @@ Más detalles en [su README](dados-rol/README.md).
 Un resumen de los logs de Nginx/Apache hecho solo con AWK, para usarlo en cualquier servidor sin instalar nada. Muestra las IPs, páginas, errores, tráfico por hora y quién anda buscando vulnerabilidades.
 
 Más detalles en [su README](log-top/README.md).
+
+### pingmon
+Para cuando el internet se corta y la compañía dice que no. Esto en Go vigila la conexión, anota cada corte y cada pico de lag, y al final te da un resumen. También sirve para saber si el lag en la partida era tuyo.
+
+Más detalles en [su README](pingmon/README.md).
