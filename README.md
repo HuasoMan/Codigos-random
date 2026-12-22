@@ -79,3 +79,8 @@ Más detalles en [su README](log-top/README.md).
 Para cuando el internet se corta y la compañía dice que no. Esto en Go vigila la conexión, anota cada corte y cada pico de lag, y al final te da un resumen. También sirve para saber si el lag en la partida era tuyo.
 
 Más detalles en [su README](pingmon/README.md).
+
+### srt-sync
+Script en Perl para arreglar subtítulos desfasados. Puedes moverlos unos segundos o, si el desfase va aumentando durante la película, sincronizarlos con dos puntos de referencia.
+
+Más detalles en [su README](srt-sync/README.md).
