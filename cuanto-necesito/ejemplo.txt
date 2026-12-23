@@ -1,0 +1,5 @@
+# nombre, ponderación (%), nota (vacía si todavía no la das)
+Prueba 1, 25, 4.8
+Prueba 2, 25, 3.9
+Tareas,   20, 6.2
+Prueba 3, 30,
