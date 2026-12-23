@@ -84,3 +84,8 @@ Más detalles en [su README](pingmon/README.md).
 Script en Perl para arreglar subtítulos desfasados. Puedes moverlos unos segundos o, si el desfase va aumentando durante la película, sincronizarlos con dos puntos de referencia.
 
 Más detalles en [su README](srt-sync/README.md).
+
+### cuanto-necesito
+La calculadora de fin de semestre: le pones tus notas y ponderaciones y te dice cuánto necesitas para pasar el ramo, para eximirte y qué pasa si sacas un 3, un 4, un 5... Escala de 1 a 7, obvio.
+
+Más detalles en [su README](cuanto-necesito/README.md).
