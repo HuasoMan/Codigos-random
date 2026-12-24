@@ -89,3 +89,8 @@ Más detalles en [su README](srt-sync/README.md).
 La calculadora de fin de semestre: le pones tus notas y ponderaciones y te dice cuánto necesitas para pasar el ramo, para eximirte y qué pasa si sacas un 3, un 4, un 5... Escala de 1 a 7, obvio.
 
 Más detalles en [su README](cuanto-necesito/README.md).
+
+### sudoku-solver
+Resuelve sudokus en milisegundos con backtracking en C++, incluso el que dicen que es el más difícil del mundo. Si no quieres hacer trampa completa, también te da una pista explicando por qué va ese número.
+
+Más detalles en [su README](sudoku-solver/README.md).
