@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contraste WCAG</title>
+<style>
+  :root { --fg:#1d3557; --bg:#f1faee; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:#111; color:#eee; min-height:100vh;
+         display:grid; place-items:center; padding:20px; }
+  .app { width:min(720px,100%); background:#1c1c1c; border-radius:16px; padding:24px; }
+  h1 { margin:0 0 16px; font-size:22px; }
+  .pickers { display:grid; grid-template-columns:1fr 1fr auto; gap:12px; align-items:end; }
+  label { font-size:13px; color:#aaa; display:block; margin-bottom:6px; }
+  .pick { display:flex; gap:8px; }
+  input[type=color] { width:48px; height:40px; border:none; background:none; padding:0; cursor:pointer; }
+  input[type=text] { flex:1; background:#2a2a2a; color:#fff; border:1px solid #333; border-radius:8px;
+                     padding:8px 10px; font-family:monospace; font-size:15px; min-width:0; }
+  button { background:#333; color:#fff; border:none; border-radius:8px; padding:10px 14px; cursor:pointer; }
+  button:hover { background:#444; }
+  .preview { margin:20px 0; border-radius:12px; padding:24px; background:var(--bg); color:var(--fg); }
+  .preview .big { font-size:28px; font-weight:700; margin:0 0 8px; }
+  .preview p { margin:0; font-size:16px; }
+  .ratio { font-size:48px; font-weight:800; text-align:center; margin:8px 0 16px; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .badge { border-radius:8px; padding:10px; text-align:center; font-size:13px; background:#2a2a2a; }
+  .ok { background:#14532d; } .bad { background:#7f1d1d; }
+  .tip { margin-top:16px; font-size:14px; color:#bbb; }
+  .tip code { background:#2a2a2a; padding:2px 6px; border-radius:4px; cursor:pointer; }
+  @media (max-width:560px){ .pickers{grid-template-columns:1fr} .grid{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Contraste de colores (WCAG 2.1)</h1>
+  <div class="pickers">
+    <div><label>Texto</label><div class="pick"><input type="color" id="fgPick"><input type="text" id="fgText"></div></div>
+    <div><label>Fondo</label><div class="pick"><input type="color" id="bgPick"><input type="text" id="bgText"></div></div>
+    <button id="swap" title="Intercambiar">⇄</button>
+  </div>
+
+  <div class="preview">
+    <p class="big">Texto grande de ejemplo</p>
+    <p>Así se vería un párrafo normal con estos colores. ¿Se lee bien?</p>
+  </div>
+
+  <div class="ratio" id="ratio">-</div>
+  <div class="grid">
+    <div class="badge" id="aaN">AA normal<br>≥ 4.5</div>
+    <div class="badge" id="aaL">AA grande<br>≥ 3</div>
+    <div class="badge" id="aaaN">AAA normal<br>≥ 7</div>
+    <div class="badge" id="aaaL">AAA grande<br>≥ 4.5</div>
+  </div>
+  <div class="tip" id="tip"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const state = { fg: "#1d3557", bg: "#f1faee" };
+
+const hexToRgb = h => { h = h.replace("#", ""); if (h.length === 3) h = [...h].map(c => c + c).join("");
+  const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const rgbToHex = rgb => "#" + rgb.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("");
+const lum = rgb => { const [r, g, b] = rgb.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const ratio = (a, b) => { const [l1, l2] = [lum(a), lum(b)].sort((x, y) => y - x); return (l1 + 0.05) / (l2 + 0.05); };
+const valid = h => /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.test(h.trim());
+
+// Busca el color más parecido al del texto que cumpla el contraste objetivo,
+// oscureciéndolo o aclarándolo de a poco.
+function suggest(fg, bg, target) {
+  const bgRgb = hexToRgb(bg); const base = hexToRgb(fg);
+  for (const dir of [-1, 1]) {
+    for (let t = 0; t <= 1.0001; t += 0.01) {
+      const c = base.map(v => dir < 0 ? v * (1 - t) : v + (255 - v) * t);
+      if (ratio(c, bgRgb) >= target) return rgbToHex(c);
+    }
+  }
+  return null;
+}
+
+function render() {
+  const r = ratio(hexToRgb(state.fg), hexToRgb(state.bg));
+  document.documentElement.style.setProperty("--fg", state.fg);
+  document.documentElement.style.setProperty("--bg", state.bg);
+  $("fgPick").value = state.fg; $("bgPick").value = state.bg;
+  if (document.activeElement !== $("fgText")) $("fgText").value = state.fg;
+  if (document.activeElement !== $("bgText")) $("bgText").value = state.bg;
+  $("ratio").textContent = r.toFixed(2) + " : 1";
+  [["aaN", 4.5], ["aaL", 3], ["aaaN", 7], ["aaaL", 4.5]].forEach(([id, min]) => {
+    $(id).className = "badge " + (r >= min ? "ok" : "bad"); });
+  const tip = $("tip");
+  if (r >= 7) { tip.textContent = "Excelente, cumple todo 🎉"; return; }
+  const target = r < 4.5 ? 4.5 : 7;
+  const s = suggest(state.fg, state.bg, target);
+  tip.innerHTML = s ? `Para llegar a ${target}:1 prueba con el texto en <code title="Clic para usarlo">${s}</code>` : "";
+  const code = tip.querySelector("code");
+  if (code) code.onclick = () => { state.fg = s; save(); render(); };
+}
+
+function save() { location.hash = state.fg.slice(1) + "-" + state.bg.slice(1); }
+
+$("fgPick").oninput = e => { state.fg = e.target.value; save(); render(); };
+$("bgPick").oninput = e => { state.bg = e.target.value; save(); render(); };
+$("fgText").oninput = e => { if (valid(e.target.value)) { state.fg = rgbToHex(hexToRgb(e.target.value)); save(); render(); } };
+$("bgText").oninput = e => { if (valid(e.target.value)) { state.bg = rgbToHex(hexToRgb(e.target.value)); save(); render(); } };
+$("swap").onclick = () => { [state.fg, state.bg] = [state.bg, state.fg]; save(); render(); };
+
+// Los colores quedan en el link (#1d3557-f1faee) para poder compartirlos
+const m = location.hash.match(/^#([0-9a-f]{6})-([0-9a-f]{6})$/i);
+if (m) { state.fg = "#" + m[1]; state.bg = "#" + m[2]; }
+render();
+</script>
+</body>
+</html>
