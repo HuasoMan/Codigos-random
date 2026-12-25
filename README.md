@@ -94,3 +94,8 @@ Más detalles en [su README](cuanto-necesito/README.md).
 Resuelve sudokus en milisegundos con backtracking en C++, incluso el que dicen que es el más difícil del mundo. Si no quieres hacer trampa completa, también te da una pista explicando por qué va ese número.
 
 Más detalles en [su README](sudoku-solver/README.md).
+
+### contraste-wcag
+Revisa si un color de texto se lee bien sobre un fondo según las normas de accesibilidad WCAG. Si no cumple, te sugiere el color más parecido que sí cumple.
+
+Más detalles en [su README](contraste-wcag/README.md).
