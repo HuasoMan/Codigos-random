@@ -99,3 +99,8 @@ Más detalles en [su README](sudoku-solver/README.md).
 Revisa si un color de texto se lee bien sobre un fondo según las normas de accesibilidad WCAG. Si no cumple, te sugiere el color más parecido que sí cumple.
 
 Más detalles en [su README](contraste-wcag/README.md).
+
+### readme-badges
+Me daba lata armar los badges del README a mano, así que hice esto en Node. Revisa el proyecto y genera los badges solo: lenguaje, versión, licencia, frameworks, Docker, GitHub Actions...
+
+Más detalles en [su README](readme-badges/README.md).
