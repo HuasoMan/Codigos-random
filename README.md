@@ -104,3 +104,8 @@ Más detalles en [su README](contraste-wcag/README.md).
 Me daba lata armar los badges del README a mano, así que hice esto en Node. Revisa el proyecto y genera los badges solo: lenguaje, versión, licencia, frameworks, Docker, GitHub Actions...
 
 Más detalles en [su README](readme-badges/README.md).
+
+### mini-acortador
+Mi propio acortador de links en un solo archivo PHP, sin base de datos. Crea links tipo tusitio.cl/cv y cuenta cuántos clics tiene cada uno.
+
+Más detalles en [su README](mini-acortador/README.md).
