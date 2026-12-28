@@ -1,0 +1,7 @@
+[package]
+name = "toc-markdown"
+version = "0.1.0"
+edition = "2021"
+description = "Genera y mantiene actualizado el índice de un archivo Markdown"
+
+[dependencies]

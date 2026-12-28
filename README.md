@@ -109,3 +109,8 @@ Más detalles en [su README](readme-badges/README.md).
 Mi propio acortador de links en un solo archivo PHP, sin base de datos. Crea links tipo tusitio.cl/cv y cuenta cuántos clics tiene cada uno.
 
 Más detalles en [su README](mini-acortador/README.md).
+
+### toc-markdown
+Genera el índice de un archivo Markdown con links que funcionan en GitHub (incluso con tildes) y lo mantiene actualizado. Hecho en Rust.
+
+Más detalles en [su README](toc-markdown/README.md).
