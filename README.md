@@ -114,3 +114,8 @@ Más detalles en [su README](mini-acortador/README.md).
 Genera el índice de un archivo Markdown con links que funcionan en GitHub (incluso con tildes) y lo mantiene actualizado. Hecho en Rust.
 
 Más detalles en [su README](toc-markdown/README.md).
+
+### pomodoro-terminal
+Un temporizador Pomodoro en la terminal, con barra de progreso y notificaciones. Guarda cuántos pomodoros haces al día y en qué, para ver cuánto estudiaste de verdad.
+
+Más detalles en [su README](pomodoro-terminal/README.md).

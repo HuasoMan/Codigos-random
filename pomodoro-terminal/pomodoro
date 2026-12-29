@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# pomodoro: temporizador Pomodoro en la terminal, con barra de progreso,
+# notificación del sistema y registro de cuántos pomodoros haces al día.
+#
+# Uso:
+#   pomodoro                       # 25 min de trabajo / 5 de descanso, 4 ciclos
+#   pomodoro -t 50 -d 10           # 50 min de trabajo / 10 de descanso
+#   pomodoro -n 2 -m "Estudiar BD" # 2 ciclos, con una etiqueta para el registro
+#   pomodoro -s                    # estadísticas de los últimos 7 días
+#
+# Cada 4 pomodoros el descanso es largo (15 min, o el que pongas con -l).
+# Pausa con Ctrl+Z y continúa con `fg`. Ctrl+C para terminar.
+#
+# Registro: ~/.pomodoro.log  (fecha;hora;minutos;etiqueta)
+set -uo pipefail
+
+trabajo=25
+descanso=5
+largo=15
+ciclos=4
+etiqueta="sin etiqueta"
+registro="${POMODORO_LOG:-$HOME/.pomodoro.log}"
+stats=false
+
+while getopts "t:d:l:n:m:sh" opt; do
+  case "$opt" in
+    t) trabajo="$OPTARG" ;;
+    d) descanso="$OPTARG" ;;
+    l) largo="$OPTARG" ;;
+    n) ciclos="$OPTARG" ;;
+    m) etiqueta="$OPTARG" ;;
+    s) stats=true ;;
+    h|*) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  esac
+done
+
+rojo=$'\e[31m'; verde=$'\e[32m'; azul=$'\e[34m'; gris=$'\e[90m'; negrita=$'\e[1m'; fin=$'\e[0m'
+
+mostrar_stats() {
+  if [[ ! -s "$registro" ]]; then echo "Todavía no hay pomodoros registrados."; exit 0; fi
+  echo "${negrita}🍅 Últimos 7 días${fin}"
+  for i in 6 5 4 3 2 1 0; do
+    dia="$(date -d "-$i day" +%F 2>/dev/null || date -v-"$i"d +%F)"
+    n="$(grep -c "^$dia;" "$registro" || true)"
+    min="$(awk -F';' -v d="$dia" '$1==d {s+=$3} END {print s+0}' "$registro")"
+    barra="$(printf '%*s' "$n" '')"; barra="${barra// /🍅}"
+    printf "  %s  %4d min  %s\n" "$dia" "$min" "$barra"
+  done
+  echo
+  echo "${negrita}En qué se te fue el tiempo (total histórico):${fin}"
+  awk -F';' '{m[$4]+=$3} END {for (k in m) printf "  %5d min  %s\n", m[k], k}' "$registro" | sort -rn | head -8
+  exit 0
+}
+$stats && mostrar_stats
+
+notificar() {
+  local titulo="$1" texto="$2"
+  printf '\a'  # campana de la terminal
+  if command -v notify-send >/dev/null; then notify-send "$titulo" "$texto" 2>/dev/null
+  elif command -v osascript >/dev/null; then osascript -e "display notification \"$texto\" with title \"$titulo\"" 2>/dev/null
+  elif command -v powershell.exe >/dev/null; then
+    powershell.exe -NoProfile -Command "[console]::beep(880,300)" >/dev/null 2>&1
+  fi
+}
+
+# Repite un carácter N veces (funciona con caracteres como █, que `tr` rompe)
+repetir() { local s; printf -v s '%*s' "$1" ''; printf '%s' "${s// /$2}"; }
+
+temporizador() {
+  local minutos="$1" nombre="$2" color="$3"
+  local total=$((minutos * 60)) inicio fin_ts restante ancho=30 hechos
+  inicio=$(date +%s)
+  fin_ts=$((inicio + total))
+  while :; do
+    restante=$((fin_ts - $(date +%s)))
+    (( restante < 0 )) && restante=0
+    hechos=$(( (total - restante) * ancho / total ))
+    printf "\r\e[K  %s%-9s%s %s%s%s%s  %02d:%02d " \
+      "$color" "$nombre" "$fin" "$color" "$(repetir "$hechos" █)" \
+      "$gris$(repetir $((ancho - hechos)) ░)" "$fin" $((restante / 60)) $((restante % 60))
+    (( restante == 0 )) && break
+    sleep 1
+  done
+  echo
+}
+
+trap 'echo; echo "  Terminado. Hoy llevas $(grep -c "^$(date +%F);" "$registro" 2>/dev/null || echo 0) pomodoros 🍅"; exit 0' INT
+
+echo "${negrita}🍅 Pomodoro${fin} ${gris}· $trabajo/$descanso min · $ciclos ciclos · \"$etiqueta\"${fin}"
+for ((c = 1; c <= ciclos; c++)); do
+  echo "${gris}Ciclo $c de $ciclos${fin}"
+  temporizador "$trabajo" "Trabajo" "$rojo"
+  echo "$(date +%F);$(date +%H:%M);$trabajo;$etiqueta" >> "$registro"
+  if (( c == ciclos )); then
+    notificar "🍅 ¡Terminaste!" "Completaste $ciclos pomodoros. Buen trabajo."
+    break
+  fi
+  if (( c % 4 == 0 )); then
+    notificar "🍅 Descanso largo" "Llevas $c pomodoros. Tómate $largo minutos."
+    temporizador "$largo" "Descanso" "$azul"
+  else
+    notificar "🍅 Descanso" "Párate, estírate, toma agua. $descanso minutos."
+    temporizador "$descanso" "Descanso" "$verde"
+  fi
+  notificar "🍅 A trabajar" "Empieza el pomodoro $((c + 1))."
+done
+echo "  ${verde}✔${fin} Hoy llevas $(grep -c "^$(date +%F);" "$registro") pomodoros 🍅"
