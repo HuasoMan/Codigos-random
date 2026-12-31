@@ -4,7 +4,7 @@ Script en Python que revisa la **wishlist de Steam** de un usuario y envía un *
 
 - Solo usa la librería estándar de Python, así que no hay que instalar nada.
 - No repite avisos: guarda en `state.json` lo que ya avisó. Vuelve a avisar si el descuento sube o si el juego sale de oferta y después vuelve a entrar.
-- Puede correr en tu PC o gratis en **GitHub Actions** cada 6 horas.
+- Lo puedes dejar programado en tu PC con cron o con el Programador de tareas.
 
 > **¿Por qué no lee los datos de SteamDB directamente?** SteamDB no tiene una API pública y prohíbe el scraping, así que el script obtiene la wishlist y los precios desde la API oficial de Steam. Las páginas de SteamDB se usan solo como links en el correo.
 
@@ -31,18 +31,6 @@ Opciones:
 | `--all` | Incluye todos los descuentos actuales, aunque ya se hayan avisado |
 
 Para que se ejecute solo en tu PC, puedes usar cron en Linux/Mac (`0 */6 * * * cd /ruta/steam-wishlist-alerts && python3 wishlist_alert.py`) o el Programador de tareas en Windows.
-
-## Uso con GitHub Actions (automático)
-
-El workflow `.github/workflows/steam-wishlist-alerts.yml` se ejecuta cada 6 horas.
-
-1. En el repo, entra a **Settings → Secrets and variables → Actions → New repository secret** y crea:
-   - `STEAM_USER`
-   - `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_TO`
-   - Opcionales: `STEAM_API_KEY`, `SMTP_HOST` (por defecto `smtp.gmail.com`), `SMTP_PORT` (por defecto `587`), `EMAIL_FROM`
-2. Opcional: en la pestaña **Variables** puedes definir `STEAM_COUNTRY` (por defecto `cl`) y `MIN_DISCOUNT` (por defecto `1`).
-3. En **Settings → Actions → General → Workflow permissions**, elige **Read and write permissions** para que el workflow pueda guardar `state.json`.
-4. Para probarlo, ve a la pestaña **Actions → Steam wishlist alerts → Run workflow**.
 
 ## Variables
 
